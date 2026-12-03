@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tự Gắn Logo</title>
+<meta name="description" content="Gắn logo, watermark và đường kẻ hàng loạt cho cả thư mục ảnh ngay trên trình duyệt.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Crect x='6' y='8' width='20' height='16' rx='2' fill='none' stroke='white' stroke-width='2'/%3E%3Crect x='9' y='17' width='7' height='4' rx='1' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2563eb"/><rect x="6" y="8" width="20" height="16" rx="2" fill="none" stroke="#fff" stroke-width="2"/><rect x="9" y="17" width="7" height="4" rx="1" fill="#fff"/></svg>
+    <span>Tự Gắn Logo</span>
+  </div>
+  <div class="top-actions">
+    <span id="stats" class="stats"></span>
+    <button id="btnPick" class="btn primary">Chọn thư mục ảnh…</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ============ EXPLORER ============ -->
+  <aside class="pane explorer" aria-label="Thư mục ảnh">
+    <div class="pane-head">
+      <input id="search" type="search" placeholder="Tìm tên ảnh…" autocomplete="off">
+      <div class="mini-actions">
+        <button id="btnAll" class="link">Chọn tất cả</button>
+        <button id="btnNone" class="link">Bỏ chọn</button>
+      </div>
+    </div>
+    <div id="tree" class="tree" tabindex="0"></div>
+    <div id="empty" class="empty">
+      <div class="empty-icon">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      </div>
+      <p><b>Kéo-thả thư mục</b> vào đây<br>hoặc bấm nút bên dưới</p>
+      <button id="btnPick2" class="btn primary">Chọn thư mục ảnh…</button>
+      <p class="hint">Hỗ trợ JPG, PNG, WebP, HEIC (iPhone), DNG/RAW (DJI, máy ảnh), TIFF, AVIF… File khác (mov, docx…) sẽ tự bỏ qua.</p>
+    </div>
+  </aside>
+
+  <!-- ============ PREVIEW ============ -->
+  <section class="pane preview" aria-label="Xem trước">
+    <div class="preview-bar">
+      <div class="file-info"><span id="pvName">Xem trước mẫu</span><span id="pvMeta" class="muted"></span></div>
+      <div class="preview-tools">
+        <button id="btnPrev" class="btn small" title="Ảnh trước (↑)">‹</button>
+        <button id="btnNext" class="btn small" title="Ảnh sau (↓)">›</button>
+        <button id="btnOrig" class="btn small" title="Giữ chuột để xem ảnh gốc">Giữ để xem ảnh gốc</button>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="pv"></canvas>
+      <div id="pvMsg" class="pv-msg" hidden></div>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <aside class="pane settings" aria-label="Cấu hình">
+    <div class="settings-scroll">
+
+      <details open class="card">
+        <summary>Logo</summary>
+        <div class="card-body">
+          <div class="logo-pick">
+            <div class="thumb" id="logoThumb"><span>Chưa có logo</span></div>
+            <div class="col">
+              <label class="btn small file-btn">Nhập logo…<input id="logoFile" type="file" accept="image/*" hidden></label>
+              <button id="logoClear" class="link" hidden>Xoá logo</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Vị trí</label>
+            <div class="pos-grid" id="posGrid">
+              <button data-pos="tl" title="Trái trên"></button><button data-pos="tc" title="Giữa trên"></button><button data-pos="tr" title="Phải trên"></button>
+              <button data-pos="ml" title="Trái giữa"></button><button data-pos="mc" title="Chính giữa"></button><button data-pos="mr" title="Phải giữa"></button>
+              <button data-pos="bl" title="Trái dưới"></button><button data-pos="bc" title="Giữa dưới"></button><button data-pos="br" title="Phải dưới"></button>
+            </div>
+          </div>
+
+          <div class="field"><label>Kích thước <output data-for="logo.size" data-unit="%"></output></label>
+            <input type="range" data-k="logo.size" min="3" max="90" step="1"></div>
+          <div class="field"><label>Khoảng cách mép <output data-for="logo.margin" data-unit="%"></output></label>
+            <input type="range" data-k="logo.margin" min="0" max="20" step="0.5"></div>
+          <div class="field"><label>Độ mờ (Opacity) <output data-for="logo.opacity" data-unit="%"></output></label>
+            <input type="range" data-k="logo.opacity" min="5" max="100" step="1"></div>
+          <div class="field row">
+            <label class="check"><input type="checkbox" data-k="logo.tint"> Đổi màu logo</label>
+            <input type="color" data-k="logo.color" aria-label="Màu logo">
+            <div class="swatches" data-target="logo.color">
+              <button data-c="#ffffff" style="background:#fff" title="Trắng"></button>
+              <button data-c="#000000" style="background:#000" title="Đen"></button>
+            </div>
+          </div>
+          <div class="field"><label class="check"><input type="checkbox" data-k="logo.shadow"> Đổ bóng nhẹ (dễ đọc trên nền sáng)</label></div>
+        </div>
+      </details>
+
+      <details class="card">
+        <summary>Watermark</summary>
+        <div class="card-body">
+          <div class="field"><label class="check"><input type="checkbox" data-k="wm.enabled"> Bật watermark</label></div>
+          <div class="logo-pick">
+            <div class="thumb" id="wmThumb"><span>Chưa có ảnh</span></div>
+            <div class="col">
+              <label class="btn small file-btn">Nhập ảnh watermark…<input id="wmFile" type="file" accept="image/*" hidden></label>
+              <button id="wmClear" class="link" hidden>Xoá ảnh</button>
+            </div>
+          </div>
+          <div class="field"><label>…hoặc dùng chữ</label>
+            <input type="text" data-k="wm.text" placeholder="VD: UNITE GROUP"></div>
+          <div class="field row"><label>Màu chữ</label><input type="color" data-k="wm.color">
+            <div class="swatches" data-target="wm.color">
+              <button data-c="#ffffff" style="background:#fff"></button><button data-c="#000000" style="background:#000"></button>
+            </div></div>
+          <div class="field"><label>Kiểu</label>
+            <select data-k="wm.mode"><option value="tile">Lặp chéo toàn ảnh</option><option value="center">Một cái ở giữa</option></select></div>
+          <div class="field"><label>Kích thước <output data-for="wm.size" data-unit="%"></output></label>
+            <input type="range" data-k="wm.size" min="3" max="90" step="1"></div>
+          <div class="field"><label>Độ mờ <output data-for="wm.opacity" data-unit="%"></output></label>
+            <input type="range" data-k="wm.opacity" min="2" max="100" step="1"></div>
+          <div class="field"><label>Góc xoay <output data-for="wm.angle" data-unit="°"></output></label>
+            <input type="range" data-k="wm.angle" min="-90" max="90" step="1"></div>
+          <div class="field"><label>Khoảng cách (kiểu lặp) <output data-for="wm.gap" data-unit="%"></output></label>
+            <input type="range" data-k="wm.gap" min="0" max="300" step="5"></div>
+        </div>
+      </details>
+
+      <details class="card">
+        <summary>Đường kẻ ngang</summary>
+        <div class="card-body">
+          <div class="field"><label class="check"><input type="checkbox" data-k="line.enabled"> Bật đường kẻ</label></div>
+          <div class="field"><label>Vị trí dọc <output data-for="line.pos" data-unit="%"></output></label>
+            <input type="range" data-k="line.pos" min="0" max="100" step="0.5"></div>
+          <div class="field"><label>Độ dày <output data-for="line.thickness" data-unit=""></output></label>
+            <input type="range" data-k="line.thickness" min="1" max="40" step="1"></div>
+          <div class="field"><label>Chiều dài <output data-for="line.length" data-unit="%"></output></label>
+            <input type="range" data-k="line.length" min="5" max="100" step="1"></div>
+          <div class="field"><label>Độ mờ <output data-for="line.opacity" data-unit="%"></output></label>
+            <input type="range" data-k="line.opacity" min="5" max="100" step="1"></div>
+          <div class="field row"><label>Màu</label><input type="color" data-k="line.color">
+            <select data-k="line.style"><option value="solid">Liền</option><option value="dashed">Nét đứt</option></select></div>
+        </div>
+      </details>
+
+      <details class="card">
+        <summary>Xuất ảnh</summary>
+        <div class="card-body">
+          <div class="field"><label>Định dạng</label>
+            <select data-k="out.format">
+              <option value="original">Giữ như gốc (PNG/WebP giữ, còn lại → JPG)</option>
+              <option value="jpeg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option>
+            </select></div>
+          <div class="field"><label>Chất lượng <output data-for="out.quality" data-unit="%"></output></label>
+            <input type="range" data-k="out.quality" min="50" max="100" step="1"></div>
+          <div class="field"><label>Kích thước ảnh ra</label>
+            <select data-k="out.max">
+              <option value="0">Giữ nguyên kích thước gốc</option>
+              <option value="4096">Cạnh dài tối đa 4096 px</option>
+              <option value="3000">Cạnh dài tối đa 3000 px</option>
+              <option value="2048">Cạnh dài tối đa 2048 px</option>
+              <option value="1600">Cạnh dài tối đa 1600 px</option>
+            </select></div>
+        </div>
+      </details>
+    </div>
+
+    <div class="export-bar">
+      <button id="btnDir" class="btn primary wide">Xuất vào thư mục…</button>
+      <button id="btnZip" class="btn wide">Tải về ZIP</button>
+      <div id="exportHint" class="hint"></div>
+      <button id="btnReset" class="link">Đặt lại cấu hình</button>
+    </div>
+  </aside>
+</main>
+
+<div id="dropOverlay" class="drop-overlay" hidden><div>Thả thư mục để nạp ảnh</div></div>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-box">
+    <h3 id="mTitle">Đang xử lý…</h3>
+    <div class="bar"><div id="mBar"></div></div>
+    <div id="mText" class="muted"></div>
+    <pre id="mLog" class="log" hidden></pre>
+    <div class="modal-actions"><button id="mCancel" class="btn">Huỷ</button><button id="mClose" class="btn primary" hidden>Đóng</button></div>
+  </div>
+</div>
+
+<input id="dirInput" type="file" webkitdirectory directory multiple hidden>
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
